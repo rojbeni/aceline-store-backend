@@ -1,24 +1,35 @@
-import { PostProduct, PostVariant } from "../types"
+import { PostProduct } from "../types"
+
+const CAPTION_HEADER = "🔥🤩🤩🌹🌹🔥💯💯🏅🎾🎾♣️"
+const CONTACT_LINE = "☎️ 21 614 007"
+const DELIVERY_LINE = "🚛✅➡️ livraison disponible"
 
 type CaptionInput = {
   product: PostProduct
-  variant: PostVariant
   formattedPrice?: string
+  availableSizes: string[]
   isInStock: boolean
   productUrl: string
 }
 
 const isPresent = (line: string | null | undefined): line is string => !!line
 
-export function buildCaption({ product, variant, formattedPrice, isInStock, productUrl }: CaptionInput): string {
-  const size = variant.options?.find((opt) => opt.option?.title?.toLowerCase() === "size")?.value;
-  const title = `${product.title} - Pointure ${size}`
+export function buildCaption({ product, formattedPrice, availableSizes, isInStock, productUrl }: CaptionInput): string {
   const infoLines = [
     formattedPrice ? `💰 Prix : ${formattedPrice}` : null,
+    availableSizes.length > 0 ? `👟 Pointures disponibles : ${availableSizes.join(", ")}` : null,
     isInStock ? "✅ En stock" : "❌ Rupture de stock",
   ].filter(isPresent)
 
-  return ['🔥🤩🤩🌹🌹🔥💯💯🏅🎾🎾♣️', title, product.description, infoLines.join("\n"), '☎️ 21 614 007 ', `Découvrir ici : ${productUrl}`, '🚛✅➡️ livraison disponible']
+  return [
+    CAPTION_HEADER,
+    product.title,
+    product.description,
+    infoLines.join("\n"),
+    CONTACT_LINE,
+    `Découvrir ici : ${productUrl}`,
+    DELIVERY_LINE,
+  ]
     .filter(isPresent)
     .join("\n\n")
 }

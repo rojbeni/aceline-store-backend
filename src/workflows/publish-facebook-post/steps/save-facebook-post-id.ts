@@ -2,17 +2,17 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { Modules } from "@medusajs/framework/utils"
 
 export type SaveFacebookPostIdInput = {
-  variantId: string
+  productId: string
   postId: string
   previousMetadata: Record<string, unknown>
 }
 
 export const saveFacebookPostIdStep = createStep(
   "save-facebook-post-id",
-  async ({ variantId, postId, previousMetadata }: SaveFacebookPostIdInput, { container }) => {
+  async ({ productId, postId, previousMetadata }: SaveFacebookPostIdInput, { container }) => {
     const productModule = container.resolve(Modules.PRODUCT)
 
-    await productModule.updateProductVariants(variantId, {
+    await productModule.updateProducts(productId, {
       metadata: {
         ...previousMetadata,
         facebook_post_id: postId,
@@ -20,14 +20,14 @@ export const saveFacebookPostIdStep = createStep(
       },
     })
 
-    return new StepResponse(undefined, { variantId, previousMetadata })
+    return new StepResponse(undefined, { productId, previousMetadata })
   },
   async (compensation, { container }) => {
     if (!compensation) {
       return
     }
     const productModule = container.resolve(Modules.PRODUCT)
-    await productModule.updateProductVariants(compensation.variantId, {
+    await productModule.updateProducts(compensation.productId, {
       metadata: compensation.previousMetadata,
     })
   }

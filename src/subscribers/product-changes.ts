@@ -5,8 +5,7 @@ import StorefrontModuleService from "../modules/storefront/service"
 
 const PRODUCT_EVENTS = ["product.created", "product.updated", "product.deleted"]
 const VARIANT_EVENTS = ["product-variant.updated"]
-// The payload id of these events is a price / price set / price list id, so
-// we can't target one product page and refresh the product list instead.
+const OPTION_EVENTS = ["product-option.created", "product-option.updated", "product-option.deleted"]
 const PRICE_EVENTS = ["price-set.updated", "price-list.updated", "price.updated"]
 
 const ALL_PRODUCTS_TAG = "products"
@@ -21,12 +20,25 @@ async function getVariantProductId(container: MedusaContainer, variantId: string
   return variant?.product_id ?? undefined
 }
 
+async function getOptionProductId(container: MedusaContainer, optionId: string): Promise<string | undefined> {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [option] } = await query.graph({
+    entity: "product_option",
+    fields: ["product_id"],
+    filters: { id: optionId },
+  })
+  return option?.product_id ?? undefined
+}
+
 async function getChangedProductId(container: MedusaContainer, eventName: string, id: string) {
   if (PRODUCT_EVENTS.includes(eventName)) {
     return id
   }
   if (VARIANT_EVENTS.includes(eventName)) {
     return getVariantProductId(container, id)
+  }
+  if (OPTION_EVENTS.includes(eventName)) {
+    return getOptionProductId(container, id)
   }
   return undefined
 }
@@ -43,5 +55,5 @@ export default async function productChangeHandler({
 }
 
 export const config: SubscriberConfig = {
-  event: [...PRODUCT_EVENTS, ...VARIANT_EVENTS, ...PRICE_EVENTS],
+  event: [...PRODUCT_EVENTS, ...VARIANT_EVENTS, ...OPTION_EVENTS, ...PRICE_EVENTS],
 }

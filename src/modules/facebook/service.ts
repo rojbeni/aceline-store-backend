@@ -36,8 +36,6 @@ export default class FacebookModuleService {
   async createPost(message: string, mediaIds: string[]): Promise<string> {
     const post = await this.request<{ id?: string; post_id?: string }>("POST", `${PAGE_PATH}/feed`, {
       message,
-      // With a JSON body attached_media is a real array; the attached_media[0]
-      // notation only works with form encoding and is silently ignored here.
       attached_media: mediaIds.map((mediaId) => ({ media_fbid: mediaId })),
     })
 

@@ -6,7 +6,6 @@ import { uploadFacebookPhotosStep } from "./steps/upload-facebook-photos"
 
 type PublishFacebookPostInput = {
   productId: string
-  variantId: string
 }
 
 export const publishFacebookPostWorkflow = createWorkflow(
@@ -17,7 +16,7 @@ export const publishFacebookPostWorkflow = createWorkflow(
     const postId = createFacebookPostStep({ caption: content.caption, mediaIds })
 
     saveFacebookPostIdStep({
-      variantId: input.variantId,
+      productId: input.productId,
       postId,
       previousMetadata: content.previousMetadata,
     })

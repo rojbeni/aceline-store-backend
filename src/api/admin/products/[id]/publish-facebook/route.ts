@@ -1,11 +1,9 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { publishFacebookPostWorkflow } from "../../../../../../../workflows/publish-facebook-post"
+import { publishFacebookPostWorkflow } from "../../../../../workflows/publish-facebook-post"
 
 export async function POST(req: MedusaRequest, res: MedusaResponse): Promise<void> {
-  const { id, variant_id } = req.params
-
   const { result } = await publishFacebookPostWorkflow(req.scope).run({
-    input: { productId: id, variantId: variant_id },
+    input: { productId: req.params.id },
   })
 
   res.status(201).json({ post: { id: result.postId } })

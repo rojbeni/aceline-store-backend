@@ -1,5 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
-import { AdminProductVariant, DetailWidgetProps } from "@medusajs/framework/types"
+import { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
 import { Badge, Button, Container, Heading, Text, toast } from "@medusajs/ui"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
@@ -22,12 +22,8 @@ const formatPublishedAt = (isoDate: string): string =>
     minute: "2-digit",
   })
 
-const publishToFacebook = async (productId: string | null | undefined, variantId: string): Promise<void> => {
-  if (!productId) {
-    throw new Error("Produit introuvable pour cette variante")
-  }
-
-  const response = await fetch(`/admin/products/${productId}/variants/${variantId}/publish-facebook`, {
+const publishToFacebook = async (productId: string): Promise<void> => {
+  const response = await fetch(`/admin/products/${productId}/publish-facebook`, {
     method: "POST",
     credentials: "include",
   })
@@ -47,20 +43,20 @@ const FacebookStatus = ({ postId, publishedAt }: FacebookPublication) => (
     <Text size="small" className="text-ui-fg-subtle">
       {postId && publishedAt
         ? `Dernière publication le ${formatPublishedAt(publishedAt)} (ID: ${postId})`
-        : "Cette variante n'a pas encore été partagée sur votre page."}
+        : "Ce produit n'a pas encore été partagé sur votre page."}
     </Text>
   </div>
 )
 
-const ProductVariantFacebookPublisher = ({ data: variant }: DetailWidgetProps<AdminProductVariant>) => {
+const ProductFacebookPublisher = ({ data: product }: DetailWidgetProps<AdminProduct>) => {
   const queryClient = useQueryClient()
-  const publication = getFacebookPublication(variant.metadata)
+  const publication = getFacebookPublication(product.metadata)
 
   const publish = useMutation({
-    mutationFn: () => publishToFacebook(variant.product_id, variant.id),
+    mutationFn: () => publishToFacebook(product.id),
     onSuccess: () => {
-      toast.success("Publication réussie", { description: "Cette variante est en ligne sur Facebook." })
-      // Reloads the variant so the new post id and date are shown
+      toast.success("Publication réussie", { description: "Ce produit est en ligne sur Facebook." })
+      // Reloads the product so the new post id and date are shown
       queryClient.invalidateQueries()
     },
     onError: (error: Error) => toast.error("Erreur", { description: error.message }),
@@ -93,7 +89,7 @@ const ProductVariantFacebookPublisher = ({ data: variant }: DetailWidgetProps<Ad
 }
 
 export const config = defineWidgetConfig({
-  zone: "product_variant.details.after",
+  zone: "product.details.after",
 })
 
-export default ProductVariantFacebookPublisher
+export default ProductFacebookPublisher

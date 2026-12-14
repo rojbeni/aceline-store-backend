@@ -33,3 +33,5 @@ Thumbs.db
 README.md
 Dockerfile
 .dockerignore
+
+load-tests
