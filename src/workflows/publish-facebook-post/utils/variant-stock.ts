@@ -1,6 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, getTotalVariantAvailability } from "@medusajs/framework/utils"
-import { PostVariant } from "../types"
+import { PostOption, PostVariant } from "../types"
 
 const SIZE_OPTION_TITLE = "size"
 
@@ -17,9 +17,13 @@ export async function selectInStockVariants(container: MedusaContainer, variants
   return variants.filter((variant) => isAlwaysAvailable(variant) || (availability[variant.id]?.availability ?? 0) > 0)
 }
 
-export function listSizes(variants: PostVariant[]): string[] {
-  const sizes = variants
-    .map((variant) => variant.options?.find((option) => option.option?.title?.toLowerCase() === SIZE_OPTION_TITLE)?.value)
-    .filter((size): size is string => !!size)
-  return [...new Set(sizes)].sort((first, second) => first.localeCompare(second, undefined, { numeric: true }))
+// Values of the product's "size" option that at least one in-stock variant uses
+export function listAvailableSizes(options: PostOption[], inStockVariants: PostVariant[]): string[] {
+  const sizeOption = options.find((option) => option.title.toLowerCase() === SIZE_OPTION_TITLE)
+  const inStockValueIds = new Set(inStockVariants.flatMap((variant) => variant.options ?? []).map((value) => value.id))
+
+  return (sizeOption?.values ?? [])
+    .filter((sizeValue) => inStockValueIds.has(sizeValue.id))
+    .map((sizeValue) => sizeValue.value)
+    .sort((first, second) => first.localeCompare(second, undefined, { numeric: true }))
 }

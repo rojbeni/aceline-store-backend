@@ -7,7 +7,7 @@ import { FacebookPostContent, PostProduct } from "../types"
 import { buildCaption } from "../utils/build-caption"
 import { formatPriceRange, selectVariantPrices } from "../utils/format-price"
 import { selectPostImages } from "../utils/select-images"
-import { listSizes, selectInStockVariants } from "../utils/variant-stock"
+import { listAvailableSizes, selectInStockVariants } from "../utils/variant-stock"
 
 export type PrepareFacebookPostInput = {
   productId: string
@@ -20,13 +20,15 @@ const PRODUCT_FIELDS = [
   "thumbnail",
   "metadata",
   "images.url",
+  "options.title",
+  "options.values.id",
+  "options.values.value",
   "variants.id",
   "variants.manage_inventory",
   "variants.allow_backorder",
   "variants.prices.amount",
   "variants.prices.currency_code",
-  "variants.options.value",
-  "variants.options.option.title",
+  "variants.options.id",
 ]
 
 async function getProduct(container: MedusaContainer, productId: string): Promise<PostProduct> {
@@ -70,7 +72,7 @@ export const prepareFacebookPostStep = createStep(
     const caption = buildCaption({
       product,
       formattedPrice: formatPriceRange(prices),
-      availableSizes: listSizes(inStockVariants),
+      availableSizes: listAvailableSizes(product.options ?? [], inStockVariants),
       isInStock: inStockVariants.length > 0,
       productUrl: storefront.getProductUrl(product.handle),
     })

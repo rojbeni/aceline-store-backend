@@ -10,7 +10,12 @@ export type PostVariant = {
   manage_inventory?: boolean | null
   allow_backorder?: boolean | null
   prices?: PostPrice[] | null
-  options?: { value: string; option?: { title?: string | null } | null }[] | null
+  options?: { id: string }[] | null
+}
+
+export type PostOption = {
+  title: string
+  values?: { id: string; value: string }[] | null
 }
 
 export type PostProduct = {
@@ -20,6 +25,7 @@ export type PostProduct = {
   thumbnail?: string | null
   metadata?: Record<string, unknown> | null
   images?: Image[] | null
+  options?: PostOption[] | null
   variants?: PostVariant[] | null
 }
 
