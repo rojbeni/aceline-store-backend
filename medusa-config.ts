@@ -116,6 +116,15 @@ module.exports = defineConfig({
     {
       resolve: "./src/modules/metrics",
     },
+    {
+      resolve: "./src/modules/settings",
+    },
+    {
+      resolve: "./src/modules/telegram",
+      options: {
+        botToken: process.env.TELEGRAM_BOT_TOKEN,
+      },
+    },
   ],
   featureFlags: { translation: true, },
   plugins: [
