@@ -19,6 +19,11 @@ export default class StorefrontModuleService {
     return variantId ? `${url}?${new URLSearchParams({ variant: variantId })}` : url
   }
 
+  // Public confirmation page: unlike the account order page, it also works for guest orders
+  getOrderUrl(orderId: string): string {
+    return `${this.options_.url}/order/${orderId}/confirmed`
+  }
+
   // Tells the Next.js storefront to drop its cached pages for these tags
   async revalidateTags(tags: string[]): Promise<void> {
     const params = new URLSearchParams(tags.map((tag) => ["tags", tag]))
